@@ -1,39 +1,74 @@
-// Correct imports - only import from types
 import { FileCloudConfig, UploadOptions, UploadResult, CloudProvider } from '../types';
+import { FileCloudError } from '../utils/error-handler';
 import { ProviderFactory } from './provider-factory';
 
 export class FileCloud {
   private provider: CloudProvider;
+  protected providerName: string;
 
   constructor(config: FileCloudConfig) {
+    this.providerName = config.provider;
     this.provider = ProviderFactory.createProvider(config);
   }
 
   async upload(
-    key: string, 
-    buffer: Buffer, 
+    key: string,
+    buffer: Buffer,
     options?: UploadOptions
   ): Promise<UploadResult> {
-    return this.provider.upload(key, buffer, options);
+    this.assertKey(key);
+    try {
+      return await this.provider.upload(key, buffer, options);
+    } catch (error) {
+      throw this.wrapError(error);
+    }
   }
 
   async delete(key: string): Promise<void> {
-    return this.provider.delete(key);
+    this.assertKey(key);
+    try {
+      return await this.provider.delete(key);
+    } catch (error) {
+      throw this.wrapError(error);
+    }
   }
 
   async getUrl(key: string): Promise<string> {
-    return this.provider.getUrl(key);
+    this.assertKey(key);
+    try {
+      return await this.provider.getUrl(key);
+    } catch (error) {
+      throw this.wrapError(error);
+    }
   }
 
   async uploadMultiple(
     files: Array<{ key: string; buffer: Buffer; options?: UploadOptions }>
   ): Promise<UploadResult[]> {
-    const results = await Promise.all(
-      files.map(file => this.upload(file.key, file.buffer, file.options))
+    return Promise.all(
+      files.map((file) => this.upload(file.key, file.buffer, file.options))
     );
-    return results;
+  }
+
+  private assertKey(key: string): void {
+    if (!key?.trim()) {
+      throw new FileCloudError('Object key cannot be empty', this.providerName);
+    }
+  }
+
+  private wrapError(error: unknown): FileCloudError {
+    if (error instanceof FileCloudError) {
+      return error;
+    }
+
+    const message = error instanceof Error ? error.message : String(error);
+    const code =
+      error instanceof Error && 'code' in error
+        ? String((error as Error & { code: unknown }).code)
+        : undefined;
+
+    return new FileCloudError(message, this.providerName, code);
   }
 }
 
-// Export FileCloudConfig if needed in the same file
 export type { FileCloudConfig, UploadOptions, UploadResult };

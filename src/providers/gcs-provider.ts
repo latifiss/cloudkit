@@ -1,56 +1,58 @@
 import { Storage } from '@google-cloud/storage';
-import { FileCloudConfig, UploadOptions, UploadResult } from '../types';
+import { CloudProvider, FileCloudConfig, UploadOptions, UploadResult } from '../types';
 
-export class GCSProvider {
+export class GCSProvider implements CloudProvider {
   private storage: Storage;
   private bucketName: string;
 
   constructor(config: FileCloudConfig) {
     this.storage = new Storage({
       projectId: config.projectId,
-      credentials: config.accessKey && config.secretKey ? {
-        client_email: config.accessKey,
-        private_key: config.secretKey
-      } : undefined
+      credentials:
+        config.accessKey && config.secretKey
+          ? {
+              client_email: config.accessKey,
+              private_key: config.secretKey.replace(/\\n/g, '\n'),
+            }
+          : undefined,
     });
     this.bucketName = config.bucket;
   }
 
   async upload(key: string, buffer: Buffer, options?: UploadOptions): Promise<UploadResult> {
-    const bucket = this.storage.bucket(this.bucketName);
-    const file = bucket.file(key);
+    const file = this.storage.bucket(this.bucketName).file(key);
 
-    // Using stream approach as shown in search results[citation:9]
-    const writeStream = file.createWriteStream({
-      metadata: {
-        contentType: options?.contentType,
-        metadata: options?.metadata,
-        cacheControl: options?.cacheControl
-      }
+    await file.save(buffer, {
+      contentType: options?.contentType,
+      metadata: options?.metadata,
+      resumable: false,
+      gzip: false,
     });
 
-    return new Promise((resolve, reject) => {
-      writeStream
-        .on('error', reject)
-        .on('finish', async () => {
-          const [metadata] = await file.getMetadata();
-          resolve({
-            url: `https://storage.googleapis.com/${this.bucketName}/${key}`,
-            key,
-            bucket: this.bucketName,
-            etag: metadata.etag,
-            size: buffer.length
-          });
-        })
-        .end(buffer);
-    });
+    if (options?.cacheControl) {
+      await file.setMetadata({ cacheControl: options.cacheControl });
+    }
+
+    if (options?.public) {
+      await file.makePublic();
+    }
+
+    const [metadata] = await file.getMetadata();
+
+    return {
+      url: `https://storage.googleapis.com/${this.bucketName}/${key}`,
+      key,
+      bucket: this.bucketName,
+      etag: metadata.etag,
+      size: buffer.length,
+    };
   }
 
   async getUrl(key: string): Promise<string> {
     const file = this.storage.bucket(this.bucketName).file(key);
     const [url] = await file.getSignedUrl({
       action: 'read',
-      expires: Date.now() + 3600 * 1000
+      expires: Date.now() + 3600 * 1000,
     });
     return url;
   }

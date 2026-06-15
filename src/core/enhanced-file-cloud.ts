@@ -11,35 +11,35 @@ export interface EnhancedUploadOptions extends UploadOptions {
 export class EnhancedFileCloud extends FileCloud {
   private uploadQueue: UploadQueue;
   private performanceMonitor: PerformanceMonitor;
-  private maxConcurrentUploads: number;
 
   constructor(config: FileCloudConfig, maxConcurrent: number = 5) {
     super(config);
-    this.maxConcurrentUploads = maxConcurrent;
     this.uploadQueue = new UploadQueue(maxConcurrent);
     this.performanceMonitor = new PerformanceMonitor();
   }
 
   async upload(
-    key: string, 
-    buffer: Buffer, 
+    key: string,
+    buffer: Buffer,
     options?: EnhancedUploadOptions
   ): Promise<UploadResult> {
     const trackPerformance = options?.trackPerformance ?? true;
-    const priority = options?.priority || 0;
-    
+    const priority = options?.priority ?? 0;
+
     if (trackPerformance) {
-      this.performanceMonitor.startUpload(key, buffer.length, 'unknown'); // Provider would need to be tracked
+      this.performanceMonitor.startUpload(key, buffer.length, this.providerName);
     }
 
     try {
-      const uploadTask = () => super.upload(key, buffer, options);
-      const result = await this.uploadQueue.add(uploadTask, priority);
-      
+      const result = await this.uploadQueue.add(
+        () => super.upload(key, buffer, options),
+        priority
+      );
+
       if (trackPerformance) {
         this.performanceMonitor.endUpload(key, true);
       }
-      
+
       return result;
     } catch (error) {
       if (trackPerformance) {
@@ -61,11 +61,9 @@ export class EnhancedFileCloud extends FileCloud {
       return results;
     }
 
-    const uploadPromises = files.map(file => 
-      this.upload(file.key, file.buffer, file.options)
+    return Promise.all(
+      files.map((file) => this.upload(file.key, file.buffer, file.options))
     );
-    
-    return Promise.all(uploadPromises);
   }
 
   getPerformanceStats() {
@@ -77,7 +75,6 @@ export class EnhancedFileCloud extends FileCloud {
   }
 
   setMaxConcurrentUploads(max: number): void {
-    this.maxConcurrentUploads = max;
     this.uploadQueue.setMaxConcurrent(max);
   }
 

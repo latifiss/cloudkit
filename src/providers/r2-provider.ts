@@ -1,15 +1,25 @@
-import { IStorageProvider, ProviderOptions, UploadResult } from '../types';
+import { CloudProvider, FileCloudConfig, UploadOptions, UploadResult } from '../types';
+import { S3Provider } from './s3-provider';
 
-export class R2Provider implements IStorageProvider {
-  constructor(private opts: ProviderOptions) {}
+export class R2Provider implements CloudProvider {
+  private s3: S3Provider;
 
-  async upload(filePath: string, destination: string): Promise<UploadResult> {
-    return { url: `r2://${this.opts.bucket}/${destination}`, key: destination };
+  constructor(config: FileCloudConfig) {
+    this.s3 = new S3Provider({
+      ...config,
+      region: config.region ?? 'auto',
+    });
   }
 
-  async delete(key: string): Promise<void> {}
+  upload(key: string, buffer: Buffer, options?: UploadOptions): Promise<UploadResult> {
+    return this.s3.upload(key, buffer, options);
+  }
 
-  async getUrl(key: string): Promise<string> {
-    return `https://r2.cloudflarestorage.com/${this.opts.bucket}/${key}`;
+  delete(key: string): Promise<void> {
+    return this.s3.delete(key);
+  }
+
+  getUrl(key: string): Promise<string> {
+    return this.s3.getUrl(key);
   }
 }

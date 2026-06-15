@@ -71,5 +71,3 @@ export class UploadQueue {
     this.processQueue();
   }
 }
-
-// Export types

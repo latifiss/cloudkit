@@ -1,4 +1,5 @@
 import { FileCloudConfig, CloudProvider } from '../types';
+import { validateConfig } from '../utils/config-validator';
 import { S3Provider } from '../providers/s3-provider';
 import { R2Provider } from '../providers/r2-provider';
 import { SupabaseProvider } from '../providers/supabase-provider';
@@ -7,6 +8,8 @@ import { AzureProvider } from '../providers/azure-provider';
 
 export class ProviderFactory {
   static createProvider(config: FileCloudConfig): CloudProvider {
+    validateConfig(config);
+
     switch (config.provider) {
       case 's3':
         return new S3Provider(config);

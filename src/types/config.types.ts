@@ -5,10 +5,10 @@ export interface FileCloudConfig {
   bucket: string;
   region?: string;
   endpoint?: string;
-  projectId?: string; // For GCS
-  accountName?: string; // For Azure
-  url?: string; // For Supabase
-  token?: string; // For Supabase
+  projectId?: string;
+  accountName?: string;
+  url?: string;
+  token?: string;
 }
 
 export interface UploadOptions {

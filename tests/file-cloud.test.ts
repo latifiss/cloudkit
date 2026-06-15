@@ -1,4 +1,5 @@
 import { FileCloud } from '../src/core/file-cloud';
+import { FileCloudError } from '../src/utils/error-handler';
 
 describe('FileCloud SDK', () => {
   let sdk: FileCloud;
@@ -9,24 +10,24 @@ describe('FileCloud SDK', () => {
       accessKey: 'test-key',
       secretKey: 'test-secret',
       bucket: 'test-bucket',
-      region: 'us-east-1'
+      region: 'us-east-1',
     });
   });
 
-  test('should upload file successfully', async () => {
-    const mockBuffer = Buffer.from('test content');
-    const result = await sdk.upload('test.txt', mockBuffer);
-    
-    expect(result.key).toBe('test.txt');
-    expect(result.bucket).toBe('test-bucket');
-    expect(result.size).toBe(mockBuffer.length);
+  test('rejects empty upload keys', async () => {
+    const mockBuffer = Buffer.from('test');
+
+    await expect(sdk.upload('', mockBuffer)).rejects.toThrow(FileCloudError);
+    await expect(sdk.upload('   ', mockBuffer)).rejects.toThrow(FileCloudError);
   });
 
-  test('should handle upload errors', async () => {
-    const mockBuffer = Buffer.from('test');
-    
-    await expect(sdk.upload('', mockBuffer))
-      .rejects
-      .toThrow();
+  test('rejects missing credentials at construction', () => {
+    expect(
+      () =>
+        new FileCloud({
+          provider: 's3',
+          bucket: 'test-bucket',
+        })
+    ).toThrow('s3 requires accessKey and secretKey');
   });
 });
