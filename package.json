@@ -1,27 +1,68 @@
 {
-  "name": "file-cloud-sdk",
+  "name": "cloud-file-kit",
   "version": "1.0.0",
-  "description": "Unified API for uploading files to multiple cloud storage providers",
+  "description": "Switch between S3, R2, Supabase, GCS, and Azure with one unified file upload API",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "require": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
     "test": "jest",
     "lint": "eslint src/**/*.ts",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm test && npm run build",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "cloud-storage",
+    "file-upload",
+    "s3",
+    "cloudflare-r2",
+    "r2",
+    "supabase",
+    "google-cloud-storage",
+    "gcs",
+    "azure-blob",
+    "azure",
+    "object-storage",
+    "unified-api",
+    "multi-cloud"
+  ],
+  "author": "latifiss <latifissaka069@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/latifiss/cloudkit.git"
+  },
+  "homepage": "https://github.com/latifiss/cloudkit#readme",
+  "bugs": {
+    "url": "https://github.com/latifiss/cloudkit/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.0.0",
     "@aws-sdk/s3-request-presigner": "^3.940.0",
     "@azure/storage-blob": "^12.0.0",
     "@google-cloud/storage": "^7.0.0",
-    "@supabase/supabase-js": "^2.0.0",
-    "express": "^5.1.0",
-    "form-data": "^4.0.0"
+    "@supabase/supabase-js": "^2.0.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.5",
     "@types/jest": "^29.0.0",
     "@types/node": "^20.19.25",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
@@ -31,16 +72,5 @@
     "ts-jest": "^29.4.11",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.9.3"
-  },
-  "keywords": [
-    "cloud-storage",
-    "s3",
-    "r2",
-    "supabase",
-    "google-cloud",
-    "azure",
-    "unified-api"
-  ],
-  "author": "Your Name",
-  "license": "MIT"
+  }
 }

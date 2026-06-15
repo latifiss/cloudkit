@@ -1,4 +1,4 @@
-# file-cloud-sdk
+# cloud-file-kit
 
 A lightweight, provider-agnostic TypeScript SDK for uploading, deleting, and serving files across multiple cloud object storage backends — **AWS S3**, **Cloudflare R2**, **Supabase Storage**, **Google Cloud Storage**, and **Azure Blob Storage** — using a single, unified API.
 
@@ -8,7 +8,7 @@ Switch storage providers by changing one config field. Your application code sta
 
 ## Table of Contents
 
-- [Why file-cloud-sdk?](#why-file-cloud-sdk)
+- [Why cloud-file-kit?](#why-cloud-file-kit)
 - [Features](#features)
 - [Supported Providers](#supported-providers)
 - [Installation](#installation)
@@ -29,13 +29,13 @@ Switch storage providers by changing one config field. Your application code sta
 
 ---
 
-## Why file-cloud-sdk?
+## Why cloud-file-kit?
 
 Object storage APIs are similar in concept but different in practice. Each provider has its own SDK, credential format, URL conventions, and edge cases. When you outgrow one provider — or want to use R2 in staging and S3 in production — you end up rewriting upload logic everywhere.
 
-**file-cloud-sdk** solves this with a thin abstraction layer:
+**cloud-file-kit** solves this with a thin abstraction layer:
 
-| Without file-cloud-sdk | With file-cloud-sdk |
+| Without cloud-file-kit | With cloud-file-kit |
 |---|---|
 | Import `@aws-sdk/client-s3` in one service, `@google-cloud/storage` in another | One `FileCloud` class everywhere |
 | Different method signatures per provider | `upload(key, buffer)` works for all providers |
@@ -81,13 +81,13 @@ This library is ideal for:
 ## Installation
 
 ```bash
-npm install file-cloud-sdk
+npm install cloud-file-kit
 ```
 
 Or with yarn:
 
 ```bash
-yarn add file-cloud-sdk
+yarn add cloud-file-kit
 ```
 
 ### Peer requirements
@@ -109,7 +109,7 @@ The SDK bundles these provider SDKs as dependencies:
 ## Quick Start
 
 ```typescript
-import { FileCloud } from 'file-cloud-sdk';
+import { FileCloud } from 'cloud-file-kit';
 
 // 1. Create a client — pick your provider
 const cloud = new FileCloud({
@@ -142,7 +142,7 @@ Upload from a local file with Node.js:
 
 ```typescript
 import { readFileSync } from 'fs';
-import { FileCloud } from 'file-cloud-sdk';
+import { FileCloud } from 'cloud-file-kit';
 
 const cloud = new FileCloud({ /* ... */ });
 const buffer = readFileSync('./avatar.png');
@@ -361,7 +361,7 @@ const results = await cloud.uploadMultiple([
 Extends `FileCloud` with a concurrency-limited upload queue and built-in performance tracking. Use this when uploading many files or when you need upload metrics.
 
 ```typescript
-import { EnhancedFileCloud } from 'file-cloud-sdk';
+import { EnhancedFileCloud } from 'cloud-file-kit';
 
 const cloud = new EnhancedFileCloud(
   { provider: 's3', /* ... */ },
@@ -407,7 +407,7 @@ await cloud.uploadMultiple(files, false);
 #### Performance reporting
 
 ```typescript
-import { PerformanceReporter } from 'file-cloud-sdk';
+import { PerformanceReporter } from 'cloud-file-kit';
 
 const stats = cloud.getPerformanceStats();
 const report = PerformanceReporter.generateReport(stats);
@@ -421,7 +421,7 @@ console.log(report);
 Low-level factory if you need direct access to a provider instance:
 
 ```typescript
-import { ProviderFactory } from 'file-cloud-sdk';
+import { ProviderFactory } from 'cloud-file-kit';
 
 const provider = ProviderFactory.createProvider({
   provider: 'gcs',
@@ -441,7 +441,7 @@ The core value of this SDK is **zero business-logic changes** when you swap back
 ### Strategy 1: Environment-based config
 
 ```typescript
-import { FileCloud, FileCloudConfig } from 'file-cloud-sdk';
+import { FileCloud, FileCloudConfig } from 'cloud-file-kit';
 
 function createCloudStorage(): FileCloud {
   const provider = process.env.STORAGE_PROVIDER as FileCloudConfig['provider'];
@@ -524,7 +524,7 @@ async function getFileUrl(key: string): Promise<string> {
 The SDK includes utilities for resilient uploads:
 
 ```typescript
-import { FileCloudError, withRetry } from 'file-cloud-sdk/dist/utils/error-handler';
+import { FileCloud, FileCloudError, withRetry } from 'cloud-file-kit';
 
 const cloud = new FileCloud({ /* ... */ });
 
@@ -551,7 +551,7 @@ A common pattern: accept multipart uploads in an API route and store them in clo
 
 ```typescript
 import express from 'express';
-import { FileCloud } from 'file-cloud-sdk';
+import { FileCloud } from 'cloud-file-kit';
 
 const app = express();
 const cloud = new FileCloud({
@@ -620,7 +620,7 @@ For `multipart/form-data`, pair this SDK with [multer](https://github.com/expres
 ### Project structure
 
 ```
-file-cloud-sdk/
+cloud-file-kit/
 ├── src/
 │   ├── core/
 │   │   ├── file-cloud.ts          # Main SDK class
@@ -778,7 +778,7 @@ npm run prepublishOnly  # Runs automatically before npm publish
 Import from the built package:
 
 ```typescript
-import { FileCloud } from 'file-cloud-sdk';
+import { FileCloud } from 'cloud-file-kit';
 ```
 
 Or during local development:
